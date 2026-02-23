@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Slide 1 — MDP Formulation</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #fafafa; color: #333; margin: 0; padding: 20px; }
+  .slide { background: white; max-width: 1100px; margin: 30px auto; padding: 40px; border-radius: 12px;
+           box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  h1 { color: #1565C0; border-bottom: 3px solid #1565C0; padding-bottom: 10px; }
+  h2 { color: #333; margin-top: 30px; }
+  h3 { color: #555; }
+  .grid { display: grid; gap: 20px; }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .card { background: #f8f9fa; border-radius: 8px; padding: 20px; border-left: 4px solid #1565C0; }
+  .card-blue { border-left-color: #1565C0; background: #E3F2FD; }
+  .card-green { border-left-color: #2E7D32; background: #E8F5E9; }
+  .card-orange { border-left-color: #E65100; background: #FFF3E0; }
+  .card-pink { border-left-color: #AD1457; background: #FCE4EC; }
+  .card-purple { border-left-color: #6A1B9A; background: #F3E5F5; }
+  .formula { font-family: 'Cambria Math', 'Times New Roman', serif; font-size: 15px; }
+  .chart-container { text-align: center; margin: 15px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+  th { background: #f5f5f5; font-weight: 600; }
+  tr:hover { background: #f8f9fa; }
+  .highlight { background: #E3F2FD; font-weight: bold; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; color: white; font-size: 12px; font-weight: bold; }
+  .metric { font-size: 28px; font-weight: bold; color: #1565C0; }
+  .metric-label { font-size: 13px; color: #777; }
+  @media print { .slide { box-shadow: none; page-break-after: always; } }
+</style>
+</head><body>
+<div class="slide">
+<h1>Personalized Study Schedule — MDP Formulation</h1>
+
+<div class="grid grid-2">
+  <div class="card card-blue">
+    <h3>States S</h3>
+    <p class="formula">s = (k<sub>math</sub>, k<sub>sci</sub>, k<sub>eng</sub>, e, d)</p>
+    <ul>
+      <li>k<sub>i</sub> &isin; {0, 1, 2, 3} — knowledge level (None &rarr; Excellent)</li>
+      <li>e &isin; {0, 1, 2} — energy (Exhausted &rarr; Energized)</li>
+      <li>d &isin; {0, 1, ..., 7} — days remaining (d=0 is exam day, terminal)</li>
+    </ul>
+    <p><strong>Total: 4&sup3; &times; 3 &times; 8 = 1536 states</strong></p>
+  </div>
+
+  <div class="card card-green">
+    <h3>Actions A</h3>
+    <p class="formula">a &isin; {Study Math, Study Science, Study English, Rest}</p>
+    <ul>
+      <li><span class="badge" style="background:#2196F3">Study Math</span> — attempt to increase math knowledge</li>
+      <li><span class="badge" style="background:#4CAF50">Study Science</span> — attempt to increase science knowledge</li>
+      <li><span class="badge" style="background:#FF9800">Study English</span> — attempt to increase English knowledge</li>
+      <li><span class="badge" style="background:#9E9E9E">Rest</span> — recover energy, risk slight forgetting</li>
+    </ul>
+  </div>
+
+  <div class="card card-orange">
+    <h3>Transitions T(s' | s, a)</h3>
+    <p><strong>Study subject i</strong> with energy e, knowledge k<sub>i</sub>:</p>
+    <ul>
+      <li>P(k<sub>i</sub>+1) = f(e) &middot; (1 &minus; 0.2 &middot; k<sub>i</sub>)</li>
+      <li>f(e): Exhausted=0.05, Normal=0.45, Energized=0.75</li>
+      <li>Energy drops with prob 0.60 after studying</li>
+      <li>Other subjects forget with prob 0.05</li>
+    </ul>
+    <p><strong>Rest:</strong> energy recovers (p=0.80), all subjects forget (p=0.10)</p>
+  </div>
+
+  <div class="card card-pink">
+    <h3>Rewards R(s, a)</h3>
+    <p><strong>Step rewards:</strong></p>
+    <table>
+      <tr><td>Study (energy &ge; 1)</td><td>&minus;0.5 (effort cost)</td></tr>
+      <tr><td>Study (exhausted)</td><td>&minus;2.0 (burnout penalty)</td></tr>
+      <tr><td>Rest</td><td>&minus;0.1 (time cost)</td></tr>
+    </table>
+    <p><strong>Terminal reward (exam):</strong></p>
+    <p class="formula">R = 10&middot;&sum;k<sub>i</sub>/9 + 2&middot;min(k<sub>i</sub>)/3 &minus; 1.5&middot;&sigma;(k)</p>
+  </div>
+</div>
+
+<div class="card card-purple" style="margin-top: 20px; text-align: center;">
+  <h3>Objective &amp; Solution Method</h3>
+  <p class="formula" style="font-size:17px">
+    &gamma; = 0.95 &nbsp;&nbsp;&nbsp;&nbsp;
+    &pi;* = arg max<sub>&pi;</sub> E[&sum;<sub>t=0</sub><sup>T</sup> &gamma;<sup>t</sup> R<sub>t</sub> | &pi;]
+    &nbsp;&nbsp;&nbsp;&nbsp;
+    Solved via <strong>Policy Iteration</strong> — converged in <strong>4 iterations</strong> (0.03s)
+  </p>
+</div>
+</div></body></html>
